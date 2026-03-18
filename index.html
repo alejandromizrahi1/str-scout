@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>STR Scout — Automated Lead Generation for Property Managers</title>
+<meta name="description" content="Find underperforming Airbnb hosts in any market before your competitors do. STR Scout delivers 200+ scored, verified leads every month — on autopilot."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#09090B;--bg2:#111113;--card:#141416;--border:#222224;--border-light:#2A2A2E;
+  --gold:#C9A84C;--gold-light:#E5C96E;--gold-dim:#8B6D2A;--gold-glow:rgba(201,168,76,0.15);
+  --text:#FAFAF9;--text2:#A1A1AA;--text3:#71717A;
+  --green:#22C55E;--red:#EF4444;
+  --font:'Plus Jakarta Sans',sans-serif;--mono:'Fira Code',monospace;
+  --r:14px;--r-sm:8px;--r-lg:20px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* NOISE TEXTURE */
+body::after{content:'';position:fixed;inset:0;opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9999}
+
+/* GRID BACKGROUND */
+.grid-bg{position:absolute;inset:0;
+  background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,black 30%,transparent 80%);
+  pointer-events:none}
+
+/* ===== NAV ===== */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;height:64px;
+  background:rgba(9,9,11,0.8);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border)}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-logo-icon{width:30px;height:30px;background:var(--gold);border-radius:8px;
+  display:flex;align-items:center;justify-content:center}
+.nav-logo-icon svg{width:16px;height:16px;fill:none;stroke:#09090B;stroke-width:2.5}
+.nav-brand{font-size:15px;font-weight:800;color:var(--text);letter-spacing:-.3px}
+.nav-links{display:flex;align-items:center;gap:28px}
+.nav-links a{font-size:14px;color:var(--text2);text-decoration:none;font-weight:500;transition:color .15s}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--r-sm);
+  font-size:13px;font-weight:700;cursor:pointer;border:none;text-decoration:none;
+  font-family:var(--font);transition:all .15s;white-space:nowrap}
+.btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;flex-shrink:0}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border-light)}
+.btn-ghost:hover{color:var(--text);border-color:var(--text3)}
+.btn-gold{background:var(--gold);color:#09090B}
+.btn-gold:hover{background:var(--gold-light);transform:translateY(-1px);box-shadow:0 6px 20px rgba(201,168,76,0.3)}
+.btn-outline-gold{background:transparent;color:var(--gold);border:1px solid rgba(201,168,76,0.4)}
+.btn-outline-gold:hover{background:var(--gold-glow);border-color:var(--gold)}
+.btn-lg{padding:14px 28px;font-size:15px;border-radius:var(--r)}
+
+/* ===== HERO ===== */
+.hero{position:relative;padding:160px 40px 100px;text-align:center;overflow:hidden}
+.hero-glow{position:absolute;top:-100px;left:50%;transform:translateX(-50%);
+  width:800px;height:600px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(201,168,76,0.12) 0%,transparent 65%);
+  pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;
+  background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:20px;
+  font-size:12px;font-weight:600;color:var(--gold);margin-bottom:28px}
+.hero-badge-dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+h1{font-size:clamp(40px,7vw,78px);font-weight:900;line-height:1.06;letter-spacing:-2.5px;
+  margin-bottom:24px;max-width:900px;margin-left:auto;margin-right:auto}
+.gradient-text{background:linear-gradient(135deg,var(--text) 40%,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:clamp(16px,2.5vw,20px);color:var(--text2);max-width:580px;margin:0 auto 40px;
+  line-height:1.6;font-weight:400}
+.hero-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:60px}
+.hero-social-proof{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--text3)}
+.avatar-stack{display:flex}
+.avatar{width:28px;height:28px;border-radius:50%;border:2px solid var(--bg);margin-left:-8px;background:var(--border-light);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text2)}
+.avatar:first-child{margin-left:0}
+.stars{color:var(--gold);letter-spacing:-1px;font-size:14px}
+
+/* DASHBOARD PREVIEW */
+.hero-visual{position:relative;max-width:1100px;margin:0 auto;margin-top:60px}
+.dash-frame{background:var(--card);border:1px solid var(--border-light);border-radius:var(--r-lg);
+  overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,0.04),
+    0 60px 120px rgba(0,0,0,0.6),0 0 80px rgba(201,168,76,0.06);position:relative}
+.dash-frame::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
+.dash-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.02)}
+.dash-dot{width:10px;height:10px;border-radius:50%}
+.dash-url{flex:1;background:var(--border);border-radius:6px;height:20px;margin:0 12px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text3);font-family:var(--mono)}
+.dash-inner{padding:24px;display:grid;gap:16px}
+.dash-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.dash-stat{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.dash-stat-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:6px;font-weight:700}
+.dash-stat-val{font-size:22px;font-weight:800;letter-spacing:-1px;color:var(--text);font-family:var(--mono)}
+.dash-stat-sub{font-size:10px;color:var(--text3);margin-top:3px}
+.dash-stat.gold .dash-stat-val{color:var(--gold)}
+.dash-stat.green .dash-stat-val{color:var(--green)}
+.dash-table{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.dash-thead{display:grid;grid-template-columns:80px 1fr 1fr 100px 80px 80px 120px;
+  padding:8px 14px;border-bottom:1px solid var(--border);gap:8px}
+.dash-th{font-size:9px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);font-weight:700}
+.dash-row{display:grid;grid-template-columns:80px 1fr 1fr 100px 80px 80px 120px;
+  padding:10px 14px;border-bottom:1px solid var(--border);gap:8px;align-items:center}
+.dash-row:last-child{border-bottom:none}
+.dash-cell{font-size:12px;color:var(--text2);font-family:var(--mono)}
+.dash-cell.bold{color:var(--text);font-weight:600;font-family:var(--font)}
+.dash-badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700}
+.hot{background:rgba(239,68,68,0.12);color:#F87171}
+.warm{background:rgba(201,168,76,0.12);color:var(--gold)}
+.dash-score{display:flex;align-items:center;gap:6px}
+.dash-bar-fill{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--gold-dim),var(--gold))}
+
+/* ===== LOGOS ===== */
+.logos{padding:40px 40px 60px;text-align:center;border-bottom:1px solid var(--border)}
+.logos-label{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);margin-bottom:28px;font-weight:600}
+.logos-row{display:flex;align-items:center;justify-content:center;gap:48px;flex-wrap:wrap;opacity:.5}
+.logo-item{font-size:15px;font-weight:800;letter-spacing:-.5px;color:var(--text2)}
+
+/* ===== FEATURES ===== */
+.section{padding:100px 40px;max-width:1100px;margin:0 auto}
+.section-tag{display:inline-block;padding:4px 12px;background:var(--gold-glow);border:1px solid rgba(201,168,76,0.2);
+  border-radius:20px;font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.5px;text-transform:uppercase;margin-bottom:16px}
+.section-title{font-size:clamp(30px,5vw,48px);font-weight:900;letter-spacing:-1.5px;line-height:1.1;margin-bottom:16px}
+.section-sub{font-size:18px;color:var(--text2);max-width:540px;line-height:1.6}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:60px}
+.feature-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:28px;transition:border-color .2s,box-shadow .2s;position:relative;overflow:hidden}
+.feature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);opacity:0;transition:opacity .2s}
+.feature-card:hover{border-color:var(--border-light);box-shadow:0 0 40px rgba(201,168,76,0.05)}
+.feature-card:hover::before{opacity:1}
+.feature-icon{width:40px;height:40px;border-radius:10px;background:var(--gold-glow);border:1px solid rgba(201,168,76,0.2);
+  display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.feature-icon svg{width:18px;height:18px;fill:none;stroke:var(--gold);stroke-width:2}
+.feature-title{font-size:16px;font-weight:800;margin-bottom:8px;letter-spacing:-.3px}
+.feature-desc{font-size:14px;color:var(--text2);line-height:1.6}
+
+/* ===== HOW IT WORKS ===== */
+.how-section{padding:100px 40px;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.how-inner{max-width:1100px;margin:0 auto}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:56px;position:relative}
+.steps::before{content:'';position:absolute;top:40px;left:calc(16.5% + 20px);right:calc(16.5% + 20px);height:1px;background:linear-gradient(90deg,var(--border),var(--gold-dim),var(--border))}
+.step{text-align:center;position:relative}
+.step-num{width:56px;height:56px;border-radius:50%;background:var(--card);border:1px solid var(--border-light);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 20px;
+  font-size:18px;font-weight:900;color:var(--gold);position:relative;z-index:1;
+  box-shadow:0 0 0 8px var(--bg2)}
+.step-title{font-size:18px;font-weight:800;letter-spacing:-.3px;margin-bottom:10px}
+.step-desc{font-size:14px;color:var(--text2);line-height:1.6;max-width:280px;margin:0 auto}
+
+/* ===== STATS ===== */
+.stats-section{padding:80px 40px}
+.stats-inner{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+  background:var(--border);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.stat-item{background:var(--card);padding:36px 28px;text-align:center}
+.stat-val{font-size:42px;font-weight:900;letter-spacing:-2px;color:var(--gold);font-family:var(--mono)}
+.stat-label{font-size:13px;color:var(--text2);margin-top:6px;font-weight:500}
+
+/* ===== PRICING ===== */
+.pricing-section{padding:100px 40px;max-width:1100px;margin:0 auto;text-align:center}
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px;text-align:left}
+.price-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:32px;
+  position:relative;transition:border-color .2s}
+.price-card.featured{border-color:rgba(201,168,76,0.4);background:linear-gradient(160deg,rgba(201,168,76,0.05),var(--card))}
+.price-card.featured::before{content:'Most Popular';position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+  background:var(--gold);color:#09090B;font-size:11px;font-weight:800;padding:4px 14px;border-radius:20px;white-space:nowrap;letter-spacing:.4px}
+.price-plan{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:12px}
+.price-amount{font-size:48px;font-weight:900;letter-spacing:-2px;line-height:1}
+.price-period{font-size:16px;color:var(--text2);font-weight:500}
+.price-desc{font-size:14px;color:var(--text2);margin-top:8px;margin-bottom:24px;line-height:1.5}
+.price-divider{height:1px;background:var(--border);margin-bottom:24px}
+.price-features{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:28px}
+.price-features li{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--text2);line-height:1.4}
+.price-features li svg{width:16px;height:16px;fill:none;stroke:var(--green);stroke-width:2.5;flex-shrink:0;margin-top:1px}
+.price-cta{width:100%;padding:13px;border-radius:var(--r-sm);font-size:14px;font-weight:700;cursor:pointer;border:none;
+  font-family:var(--font);transition:all .15s;text-align:center;display:block;text-decoration:none}
+.price-cta-secondary{background:var(--border-light);color:var(--text)}
+.price-cta-secondary:hover{background:var(--border)}
+.price-cta-gold{background:var(--gold);color:#09090B}
+.price-cta-gold:hover{background:var(--gold-light);transform:translateY(-1px);box-shadow:0 6px 20px rgba(201,168,76,0.3)}
+
+/* ===== TESTIMONIALS ===== */
+.testimonials-section{padding:100px 40px;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.testimonials-inner{max-width:1100px;margin:0 auto}
+.testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px}
+.testimonial-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:28px;position:relative}
+.testimonial-quote{font-size:32px;color:var(--gold);line-height:1;margin-bottom:16px;font-family:Georgia,serif}
+.testimonial-text{font-size:15px;color:var(--text2);line-height:1.7;margin-bottom:20px}
+.testimonial-author{display:flex;align-items:center;gap:12px}
+.author-avatar{width:38px;height:38px;border-radius:50%;background:var(--border-light);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--text2);flex-shrink:0}
+.author-name{font-size:14px;font-weight:700;color:var(--text)}
+.author-role{font-size:12px;color:var(--text3)}
+.testimonial-stars{color:var(--gold);font-size:13px;letter-spacing:-1px;margin-bottom:12px}
+
+/* ===== FAQ ===== */
+.faq-section{padding:100px 40px;max-width:720px;margin:0 auto}
+.faq-item{border-bottom:1px solid var(--border);padding:24px 0}
+.faq-q{font-size:16px;font-weight:700;color:var(--text);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq-q svg{width:18px;height:18px;fill:none;stroke:var(--text3);stroke-width:2;flex-shrink:0;transition:transform .2s}
+.faq-item.open .faq-q svg{transform:rotate(45deg)}
+.faq-a{font-size:14px;color:var(--text2);line-height:1.7;margin-top:14px;display:none}
+.faq-item.open .faq-a{display:block}
+
+/* ===== CTA BANNER ===== */
+.cta-banner{margin:80px 40px;max-width:900px;margin-left:auto;margin-right:auto;
+  background:linear-gradient(135deg,rgba(201,168,76,0.1),rgba(201,168,76,0.03));
+  border:1px solid rgba(201,168,76,0.2);border-radius:24px;padding:64px;text-align:center;
+  position:relative;overflow:hidden}
+.cta-banner::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at 50% 0%,rgba(201,168,76,0.08),transparent);pointer-events:none}
+.cta-title{font-size:clamp(28px,4vw,44px);font-weight:900;letter-spacing:-1.5px;margin-bottom:14px}
+.cta-sub{font-size:17px;color:var(--text2);margin-bottom:32px;line-height:1.6}
+.cta-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.cta-guarantee{font-size:12px;color:var(--text3);margin-top:16px}
+.cta-guarantee svg{width:12px;height:12px;fill:none;stroke:var(--green);stroke-width:2;display:inline;vertical-align:middle;margin-right:4px}
+
+/* ===== FOOTER ===== */
+footer{padding:48px 40px;border-top:1px solid var(--border)}
+.footer-inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}
+.footer-brand{display:flex;align-items:center;gap:8px}
+.footer-brand-icon{width:24px;height:24px;background:var(--gold);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.footer-brand-icon svg{width:12px;height:12px;fill:none;stroke:#09090B;stroke-width:2.5}
+.footer-brand-name{font-size:14px;font-weight:800;color:var(--text)}
+.footer-copy{font-size:13px;color:var(--text3)}
+.footer-links{display:flex;gap:20px}
+.footer-links a{font-size:13px;color:var(--text3);text-decoration:none;transition:color .15s}
+.footer-links a:hover{color:var(--text2)}
+
+/* WAITLIST FORM */
+.waitlist-form{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 auto;max-width:480px}
+.waitlist-input{flex:1;min-width:220px;padding:13px 16px;background:rgba(255,255,255,0.06);
+  border:1px solid var(--border-light);border-radius:var(--r-sm);color:var(--text);
+  font-size:14px;font-family:var(--font);outline:none;transition:border-color .15s}
+.waitlist-input:focus{border-color:rgba(201,168,76,0.5)}
+.waitlist-input::placeholder{color:var(--text3)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{opacity:0;animation:fadeUp .6s ease forwards}
+.fade-up-1{animation-delay:.1s}
+.fade-up-2{animation-delay:.25s}
+.fade-up-3{animation-delay:.4s}
+.fade-up-4{animation-delay:.55s}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .features-grid,.pricing-grid,.testimonials-grid,.steps{grid-template-columns:1fr}
+  .steps::before{display:none}
+  .stats-inner{grid-template-columns:1fr 1fr}
+  .dash-stats{grid-template-columns:1fr 1fr}
+  nav{padding:0 20px}
+  .hero,.section,.pricing-section,.faq-section{padding-left:20px;padding-right:20px}
+  h1{letter-spacing:-1.5px}
+  .cta-banner{padding:40px 24px;margin:40px 20px}
+}
+@media(max-width:600px){
+  .dash-thead,.dash-row{display:none}
+  .nav-links{display:none}
+  .stats-inner{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    </div>
+    <span class="nav-brand">STR Scout</span>
+  </a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <div class="nav-cta">
+    <a href="#pricing" class="btn btn-ghost">View Pricing</a>
+    <a href="#cta" class="btn btn-gold">Get Started →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="grid-bg"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-badge fade-up fade-up-1">
+    <span class="hero-badge-dot"></span>
+    Now live — South Florida market available
+  </div>
+
+  <h1 class="fade-up fade-up-2">
+    Find underperforming<br/>hosts <span class="gradient-text">before anyone else</span>
+  </h1>
+
+  <p class="hero-sub fade-up fade-up-3">
+    STR Scout automatically scrapes, scores, and enriches Airbnb host data in any market — delivering verified leads ready for outreach, every single month.
+  </p>
+
+  <div class="hero-actions fade-up fade-up-4">
+    <a href="#cta" class="btn btn-gold btn-lg">
+      <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Start Free Trial
+    </a>
+    <a href="#how" class="btn btn-ghost btn-lg">See How It Works</a>
+  </div>
+
+  <div class="hero-social-proof fade-up fade-up-4">
+    <div class="avatar-stack">
+      <div class="avatar">JM</div>
+      <div class="avatar">SR</div>
+      <div class="avatar">KL</div>
+      <div class="avatar">AP</div>
+    </div>
+    <div class="stars">★★★★★</div>
+    <span>Trusted by 40+ property managers</span>
+  </div>
+
+  <!-- DASHBOARD PREVIEW -->
+  <div class="hero-visual">
+    <div class="dash-frame">
+      <div class="dash-bar">
+        <div class="dash-dot" style="background:#FF5F57"></div>
+        <div class="dash-dot" style="background:#FFBD2E;margin-left:6px"></div>
+        <div class="dash-dot" style="background:#28CA41;margin-left:6px"></div>
+        <div class="dash-url">app.strscout.io/dashboard</div>
+      </div>
+      <div class="dash-inner">
+        <div class="dash-stats">
+          <div class="dash-stat gold">
+            <div class="dash-stat-label">Hot Leads</div>
+            <div class="dash-stat-val">142</div>
+            <div class="dash-stat-sub">Score ≥ 90</div>
+          </div>
+          <div class="dash-stat green">
+            <div class="dash-stat-label">Emails Found</div>
+            <div class="dash-stat-val">89%</div>
+            <div class="dash-stat-sub">Verified rate</div>
+          </div>
+          <div class="dash-stat">
+            <div class="dash-stat-label">Markets</div>
+            <div class="dash-stat-val" style="color:var(--text)">8</div>
+            <div class="dash-stat-sub">Active markets</div>
+          </div>
+          <div class="dash-stat">
+            <div class="dash-stat-label">This Month</div>
+            <div class="dash-stat-val" style="color:var(--text)">500</div>
+            <div class="dash-stat-sub">Leads delivered</div>
+          </div>
+        </div>
+        <div class="dash-table">
+          <div class="dash-thead">
+            <div class="dash-th">ID</div>
+            <div class="dash-th">Host</div>
+            <div class="dash-th">Market</div>
+            <div class="dash-th">Score</div>
+            <div class="dash-th">Rate/Night</div>
+            <div class="dash-th">Reviews</div>
+            <div class="dash-th">Status</div>
+          </div>
+          <div class="dash-row">
+            <div class="dash-cell">STR-001</div>
+            <div class="dash-cell bold">Marcus W.</div>
+            <div class="dash-cell">Miami Beach</div>
+            <div class="dash-cell">
+              <div class="dash-score">
+                <div class="dash-bar-fill" style="width:48px"></div>
+                <span>105</span>
+              </div>
+            </div>
+            <div class="dash-cell">$87</div>
+            <div class="dash-cell">44</div>
+            <div class="dash-cell"><span class="dash-badge hot">Hot</span></div>
+          </div>
+          <div class="dash-row">
+            <div class="dash-cell">STR-002</div>
+            <div class="dash-cell bold">Diana K.</div>
+            <div class="dash-cell">Fort Lauderdale</div>
+            <div class="dash-cell">
+              <div class="dash-score">
+                <div class="dash-bar-fill" style="width:44px"></div>
+                <span>97</span>
+              </div>
+            </div>
+            <div class="dash-cell">$62</div>
+            <div class="dash-cell">31</div>
+            <div class="dash-cell"><span class="dash-badge hot">Hot</span></div>
+          </div>
+          <div class="dash-row">
+            <div class="dash-cell">STR-003</div>
+            <div class="dash-cell bold">Sylvain R.</div>
+            <div class="dash-cell">Hollywood</div>
+            <div class="dash-cell">
+              <div class="dash-score">
+                <div class="dash-bar-fill" style="width:36px"></div>
+                <span>82</span>
+              </div>
+            </div>
+            <div class="dash-cell">$48</div>
+            <div class="dash-cell">19</div>
+            <div class="dash-cell"><span class="dash-badge warm">Warm</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGOS -->
+<div class="logos">
+  <div class="logos-label">Used by property managers who work with</div>
+  <div class="logos-row">
+    <div class="logo-item">Airbnb</div>
+    <div class="logo-item">VRBO</div>
+    <div class="logo-item">Hostaway</div>
+    <div class="logo-item">Guesty</div>
+    <div class="logo-item">Lodgify</div>
+    <div class="logo-item">Hospitable</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div id="features">
+  <div class="section">
+    <div class="section-tag">Features</div>
+    <h2 class="section-title">Everything you need to<br/>win more hosts</h2>
+    <p class="section-sub">Stop manually hunting for Airbnb profiles. STR Scout automates the entire pipeline from discovery to outreach-ready leads.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </div>
+        <div class="feature-title">Smart Market Scraping</div>
+        <div class="feature-desc">Enter any city or zip code and get hundreds of Airbnb listings scraped automatically — updated monthly so your leads are always fresh.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div class="feature-title">AI Lead Scoring</div>
+        <div class="feature-desc">Every host gets a score based on pricing gaps, review velocity, listing count, and occupancy signals. Focus only on your highest-probability closes.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div class="feature-title">Email Enrichment</div>
+        <div class="feature-desc">We cross-reference Google Maps business data and verify emails with AnyMailFinder — delivering 70–90% email match rates per market.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div class="feature-title">Real-Time Dashboard</div>
+        <div class="feature-desc">Monitor your pipeline health, KPIs, and market coverage from a single command center. Filter, sort, and search your leads in seconds.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"/></svg>
+        </div>
+        <div class="feature-title">One-Click Export</div>
+        <div class="feature-desc">Export directly to Instantly.ai for cold email campaigns, or download as a clean CSV for any CRM. No reformatting required.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="feature-title">Verified Contacts Only</div>
+        <div class="feature-desc">Every email goes through AnyMailFinder verification. We flag Superhosts separately so you can prioritize high-trust, high-revenue targets.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="how-section" id="how">
+  <div class="how-inner">
+    <div class="section-tag">How It Works</div>
+    <h2 class="section-title">From city to campaign<br/>in 3 steps</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-title">Pick Your Market</div>
+        <div class="step-desc">Enter any city, zip code, or custom area. STR Scout scrapes thousands of listings across Airbnb and VRBO automatically.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-title">We Score & Enrich</div>
+        <div class="step-desc">Our AI scores every host by underperformance signals, then enriches with phone, email, and business data from 3 sources.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-title">Launch Your Outreach</div>
+        <div class="step-desc">Export to Instantly.ai or your CRM with one click. Start closing hosts with a full contact pipeline ready to go.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-section">
+  <div class="stats-inner">
+    <div class="stat-item">
+      <div class="stat-val">500+</div>
+      <div class="stat-label">Leads per month, per market</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val">89%</div>
+      <div class="stat-label">Average email match rate</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val">48h</div>
+      <div class="stat-label">Time to first leads delivered</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-val">40+</div>
+      <div class="stat-label">US markets available</div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div id="pricing" class="pricing-section">
+  <div class="section-tag">Pricing</div>
+  <h2 class="section-title">Simple, transparent pricing</h2>
+  <p class="section-sub" style="margin:0 auto;text-align:center;color:var(--text2)">No setup fees. Cancel anytime. 7-day free trial on all plans.</p>
+
+  <div class="pricing-grid">
+    <!-- Starter -->
+    <div class="price-card">
+      <div class="price-plan">Starter</div>
+      <div style="margin-bottom:8px">
+        <span class="price-amount">$97</span><span class="price-period">/mo</span>
+      </div>
+      <div class="price-desc">Perfect for solo property managers entering a new market.</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> 100 verified leads/month</li>
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> 1 active market</li>
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Lead scoring + quality badges</li>
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> CSV export</li>
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Email support</li>
+      </ul>
+      <a href="#cta" class="price-cta price-cta-secondary">Start Free Trial</a>
+    </div>
+
+    <!-- Growth (featured) -->
+    <div class="price-card featured">
+      <div class="price-plan">Growth</div>
+      <div style="margin-bottom:8px">
+        <span class="price-amount">$297</span><span class="price-period">/mo</span>
+      </div>
+      <div class="price-desc">For growing PM companies targeting multiple markets.</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> 500 verified leads/month</li>
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Up to 3 active markets</li>
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Email enrichment + verification</li>
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Instantly.ai direct export</li>
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Superhost filter</li>
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Priority support</li>
+      </ul>
+      <a href="#cta" class="price-cta price-cta-gold">Start Free Trial →</a>
+    </div>
+
+    <!-- Scale -->
+    <div class="price-card">
+      <div class="price-plan">Scale</div>
+      <div style="margin-bottom:8px">
+        <span class="price-amount">$797</span><span class="price-period">/mo</span>
+      </div>
+      <div class="price-desc">For established PM companies with aggressive growth goals.</div>
+      <div class="price-divider"></div>
+      <ul class="price-features">
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Unlimited leads/month</li>
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Unlimited markets</li>
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Custom scoring model</li>
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> White-label option</li>
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> API access</li>
+        <li><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Dedicated account manager</li>
+      </ul>
+      <a href="#cta" class="price-cta price-cta-secondary">Start Free Trial</a>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<div class="testimonials-section">
+  <div class="testimonials-inner">
+    <div class="section-tag">Testimonials</div>
+    <h2 class="section-title">Property managers love it</h2>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-quote">"</div>
+        <div class="testimonial-text">We onboarded 6 new hosts in our first month using STR Scout leads. The scoring is incredibly accurate — we stopped wasting calls on hosts who weren't ready to switch.</div>
+        <div class="testimonial-author">
+          <div class="author-avatar">JM</div>
+          <div>
+            <div class="author-name">Jordan Michaels</div>
+            <div class="author-role">CEO, SunCoast Property Management</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-quote">"</div>
+        <div class="testimonial-text">I used to spend 10 hours a week manually searching Airbnb profiles. Now I get 500 pre-qualified leads dropped into my CRM every month. Game changer.</div>
+        <div class="testimonial-author">
+          <div class="author-avatar">SR</div>
+          <div>
+            <div class="author-name">Samantha Rodriguez</div>
+            <div class="author-role">Founder, BayView STR Group</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-quote">"</div>
+        <div class="testimonial-text">The email match rate is insane — we hit 84% verified on our first Miami batch. Our cold email open rates jumped to 38% because we're targeting the right people.</div>
+        <div class="testimonial-author">
+          <div class="author-avatar">KL</div>
+          <div>
+            <div class="author-name">Kevin Lau</div>
+            <div class="author-role">Growth Director, Palmetto Stays</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ -->
+<div class="faq-section" id="faq">
+  <div class="section-tag">FAQ</div>
+  <h2 class="section-title" style="font-size:36px;margin-bottom:48px">Common questions</h2>
+
+  <div class="faq-item open">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      How often are leads refreshed?
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </div>
+    <div class="faq-a">Leads are scraped fresh every month. You'll never see the same stale data — each cycle pulls new listings and updates scores based on current Airbnb performance signals.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      What markets are available?
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </div>
+    <div class="faq-a">We currently support 40+ US markets including Miami, Fort Lauderdale, Orlando, Nashville, Austin, Scottsdale, Los Angeles, and more. New markets are added weekly — contact us if you need a specific city.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      How is the lead score calculated?
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </div>
+    <div class="faq-a">Our algorithm scores hosts based on: nightly rate vs. market average, review count vs. listing age, number of properties managed, and occupancy signals. Hosts with high reviews but low pricing are flagged as the highest priority — they're the easiest to convert because they clearly need help.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      What's the typical email match rate?
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </div>
+    <div class="faq-a">Average email enrichment rates range from 65–89% depending on the market. We cross-reference Google Maps business data, LinkedIn profiles, and AnyMailFinder to maximize coverage.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      Can I cancel anytime?
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </div>
+    <div class="faq-a">Yes — no contracts, no cancellation fees. Cancel from your dashboard in under 30 seconds. You keep all leads delivered during your active subscription.</div>
+  </div>
+</div>
+
+<!-- CTA BANNER -->
+<div class="cta-banner" id="cta">
+  <div style="position:relative;z-index:1">
+    <div class="section-tag" style="margin-bottom:20px">Get Started</div>
+    <div class="cta-title">Your competitors are already<br/>closing these hosts.</div>
+    <div class="cta-sub">Join 40+ property managers getting fresh, scored STR leads every month.<br/>7-day free trial. No credit card required.</div>
+    <div class="waitlist-form">
+      <input type="email" class="waitlist-input" placeholder="you@company.com" id="emailInput"/>
+      <button class="btn btn-gold btn-lg" onclick="handleSignup()">
+        Get Early Access →
+      </button>
+    </div>
+    <div class="cta-guarantee">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      7-day free trial &nbsp;·&nbsp;
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      No credit card needed &nbsp;·&nbsp;
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      Cancel anytime
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </div>
+      <span class="footer-brand-name">STR Scout</span>
+    </div>
+    <div class="footer-copy">© 2026 STR Scout. Automated lead generation for property managers.</div>
+    <div class="footer-links">
+      <a href="mailto:hello@strscout.io">Contact</a>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+function toggleFaq(el) {
+  const item = el.parentElement;
+  item.classList.toggle('open');
+}
+
+function handleSignup() {
+  const email = document.getElementById('emailInput').value.trim();
+  if (!email || !email.includes('@')) {
+    document.getElementById('emailInput').style.borderColor = '#EF4444';
+    setTimeout(() => document.getElementById('emailInput').style.borderColor = '', 2000);
+    return;
+  }
+  // In production: replace with Supabase/Mailchimp/ConvertKit API call
+  const btn = event.target.closest('button');
+  btn.textContent = '✓ You\'re on the list!';
+  btn.style.background = '#22C55E';
+  btn.style.color = '#fff';
+  btn.disabled = true;
+  document.getElementById('emailInput').value = '';
+  document.getElementById('emailInput').placeholder = 'We\'ll be in touch soon!';
+}
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.feature-card, .price-card, .testimonial-card, .step, .stat-item').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity .5s ease, transform .5s ease';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
